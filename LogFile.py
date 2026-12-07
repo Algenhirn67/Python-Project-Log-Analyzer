@@ -24,11 +24,13 @@ class LogFile:
 
 class LogEntry(LogFile):
     
-    def __init__(self, app, time, ip, host, message, fail):
+    #all varibles are type string
+    def __init__(self, line, app, time, ip, target, message, fail):
+        self.Line = line
         self.App = app
         self.Time = time
         self.IP = ip
-        self.Host = host
+        self.Target = target
         self.Message = message
         self.IsFailure = fail
 
@@ -37,39 +39,54 @@ class LogEntry(LogFile):
 
         entry = LogEntry()
 
-        line = file.readline(lineNr)
+        entry.line = file.readline(lineNr)
         
-        entry.AppType(line, lineNr,file)
+        entry.AppType(lineNr, file)
     
     #Determines the App Type and calls the fitting method of either LogFile or LogEntry
-    def AppType(self, line,lineNr, file):
+    def AppType(self, lineNr, file):
         
         #searches for sshd, ngnix, kernel or app and ignores case sensitivity
         #writes only lowercase string in app
-        app = ((re.search("(sshd|ngnix)|(kernel|app)", line, re.I)).group()).lower()
+        app = ((re.search("(sshd|ngnix)|(kernel|app)", self.Line, re.I)).group()).lower()
 
         self.App = app
 
         #untested! verification needed
         match app:
             case "sshd":
-                self.SSHD(line) 
+                self.SSHD() 
                 file.SSHD[str(lineNr)] = self
                 
             case "ngnix":
-                self.Ngnix(line)
+                self.Ngnix()
                 file.Ngnix[str(lineNr)] = self
 
             case "kernel":
-                self.Kernel(line)
+                self.Kernel()
                 file.Kernel[str(lineNr)] = self
 
             case "app":
-                self.App(line)
+                self.App()
                 file.App[str(lineNr)] = self
-
-    def SSHD(self,line):
+    
+    #determines and saves all values of SSHD entrys
+    def SSHD(self):
         
-        self.findTimestamp(line)
-                
-#sshd = {line[timestamp, host, ip, state, message]}
+        self.findTimestamp()
+        self.findMessage()
+        self.IP = self.findIPAdresses()
+
+        #is there a better way, that doesn't rely on the position?
+        FailOrPass = (re.search("Failed|Accepted", self.Line, re.I)).group()
+
+        if FailOrPass.lower is "failed":
+            self.IsFailure = "True"
+
+        elif FailOrPass.lower is "accepted":
+            self.IsFailure = "False"
+
+        else:
+            self.IsFailure = "Undefined"
+
+        self.Target = re.search("^for$from", self.Line)
