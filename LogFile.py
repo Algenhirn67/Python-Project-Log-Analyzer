@@ -1,60 +1,56 @@
+"""
 #only for testing purposes! Delete for final version
 def main():
     
-    file = LogFile()
-
+    log = LogFile(file)
+"""
 import re
 
 class LogFile:
 
     #review whats necessary in ()
-    def __init__(self, lTotal, file, sshd, nginx, kernel, app):
-        self.LineTotal = lTotal
+    def __init__(self, file):
         self.File = file
-        self.SSHD = sshd
-        self.Nginx = nginx
-        self.Kernel = kernel
-        self.App = app
-
-    def extractFileInfo():
-        
-
-        
-        return 
-
-
-class LogEntry():
-    
-    #all varibles are type string
-    #review whats necessary in ()
-    def __init__(self, line, app, time, ip, target, message, fail):
-        self.Line = line
-        self.AppType = app
-        self.Time = time
-        self.IP = ip
-        self.Target = target
-        self.Message = message
-        self.IsFailure = fail
+        self.LineTotal = int
+        self.SSHD = {}
+        self.Nginx = {}
+        self.Kernel = {}
+        self.App = {}
 
     #Creates LogEntry object, reads a line and sends both to AppType method
-    def GetLineEntry(lineNr, file):
-
-        #review what needs to be in ()
-        entry = LogEntry()
-
-        #readline does not work like that
-        entry.line = file.readline(lineNr)
+    def extractFileInfo(self):
         
-        entry.findAppType(lineNr, file)
+        for currentLine in range(0, self.LineTotal):
+            
+            entry = LogEntry(self.File.readline())
+            entry.findAppType(currentLine, self)
+    
+    #finds the total amount of Lines in the file        
+    def findTotalLines(self):
+
+        #creates a sequence of 1s as long as the amount of lines in the file and adds them together  
+        self.LineTotal = sum(1 for _ in self.File)
+
+class LogEntry():
+
+    #all varibles are type string except IsFailure
+    def __init__(self, line):
+        self.Line = line
+        self.AppType = str
+        self.Time = str
+        self.IP = str
+        self.Target = str
+        self.Message = str
+        self.IsFailure = bool
     
     #Determines the App Type and calls the fitting method of either LogFile or LogEntry
-    def findAppType(self, lineNr, file):
+    def findAppType(self, currentLine, file):
         
         #searches for sshd, ngnix, kernel or app and ignores case sensitivity
         #writes only lowercase string in app
         appType = re.search("(sshd|nginx)|(kernel|app)", self.Line, re.I)
 
-        #checks if line is valid
+        #checks if regex found an appType and returns if not
         if not appType:
             return
         else:
@@ -64,19 +60,19 @@ class LogEntry():
         match self.AppType:
             case "sshd":
                 self.SSHD() 
-                file.SSHD[str(lineNr)] = self
+                file.SSHD[str(currentLine)] = self
                 
             case "ngnix":
                 self.Nginx()
-                file.Ngnix[str(lineNr)] = self
+                file.Ngnix[str(currentLine)] = self
 
             case "kernel":
                 self.Kernel()
-                file.Kernel[str(lineNr)] = self
+                file.Kernel[str(currentLine)] = self
 
             case "app":
                 self.App()
-                file.App[str(lineNr)] = self
+                file.App[str(currentLine)] = self
     
     #determines and saves all values of SSHD entrys
     def SSHD(self):
@@ -96,7 +92,7 @@ class LogEntry():
 
         self.Target = (re.search("for (.*?) from", self.Line), re.I).group(1)
         
-        self.IsObjectValid
+        self.IsObjectValid()
 
     def Nginx(self):
 
@@ -112,21 +108,25 @@ class LogEntry():
 
         self.findTimestamp()
         #missing code
-
+    
+    #finds the Timestamp and saves it in Time
     def findTimestamp(self):
 
         self.Time = (re.search("[a-zA-Z]{3}\s+[0-9]{1,2}\s+[0-9]{2}:{1}[0-9]{2}:{1}[0-9]{2}", self.Line)).group()
 
+    #finds the Message (everything after "AppType: ") and saves it in Message
     def findMessage(self):
 
         self.Message = (re.search(f"{self.AppType}.*: (.*)", self.Line), re.I)
 
+    #finds all IP-Adresses and returns them in a list
     def findIPAdresses(self):
 
         IPAdresses = re.findall("[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}", self.Line)
 
         return IPAdresses
 
+    #checks if every entry is filled
     def isObjectValid(self):
 
         if not self.Time:
