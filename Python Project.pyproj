@@ -22,7 +22,7 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Group_work.py" />
+    <Compile Include="methode.py" />
     <Compile Include="input.py" />
     <Compile Include="LogFile.py" />
     <Compile Include="output.py" />
