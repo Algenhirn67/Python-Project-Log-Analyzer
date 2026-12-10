@@ -1,3 +1,7 @@
+#This file extracts all information from the Log File for the Log Analyzer Project
+#Author: Alexander Gerken
+#Version: 0.1 (10.12.26 19:00)
+
 """
 #only for testing purposes! Delete for final version
 def main():
@@ -6,9 +10,9 @@ def main():
 """
 import re
 
+#LogFile find and saves the total amount of Lines in the file. Also saves the File_Object and saves the sorted LogEntry Objects in AppType Dictionarys
 class LogFile:
 
-    #review whats necessary in ()
     def __init__(self, file):
         self.File = file
         self.LineTotal = int
@@ -31,6 +35,7 @@ class LogFile:
         #creates a sequence of 1s as long as the amount of lines in the file and adds them together  
         self.LineTotal = sum(1 for _ in self.File)
 
+#LogEntry finds and saves all relevant info from one line like App Type, Timestamp or IP-Adresses
 class LogEntry():
 
     #all varibles are type string except IsFailure
