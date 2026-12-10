@@ -1,4 +1,4 @@
-
+#only for testing purposes! Delete for final version
 def main():
     
     file = LogFile()
@@ -7,11 +7,12 @@ import re
 
 class LogFile:
 
+    #review whats necessary in ()
     def __init__(self, lTotal, file, sshd, nginx, kernel, app):
         self.LineTotal = lTotal
         self.File = file
         self.SSHD = sshd
-        self.Ngnix = nginx
+        self.Nginx = nginx
         self.Kernel = kernel
         self.App = app
 
@@ -22,9 +23,10 @@ class LogFile:
         return 
 
 
-class LogEntry(LogFile):
+class LogEntry():
     
     #all varibles are type string
+    #review whats necessary in ()
     def __init__(self, line, app, time, ip, target, message, fail):
         self.Line = line
         self.AppType = app
@@ -37,8 +39,10 @@ class LogEntry(LogFile):
     #Creates LogEntry object, reads a line and sends both to AppType method
     def GetLineEntry(lineNr, file):
 
+        #review what needs to be in ()
         entry = LogEntry()
 
+        #readline does not work like that
         entry.line = file.readline(lineNr)
         
         entry.findAppType(lineNr, file)
@@ -48,12 +52,16 @@ class LogEntry(LogFile):
         
         #searches for sshd, ngnix, kernel or app and ignores case sensitivity
         #writes only lowercase string in app
-        appType = ((re.search("(sshd|ngnix)|(kernel|app)", self.Line, re.I)).group()).lower()
+        appType = re.search("(sshd|nginx)|(kernel|app)", self.Line, re.I)
 
-        self.AppType = appType
+        #checks if line is valid
+        if not appType:
+            return
+        else:
+            self.AppType = (appType.group()).lower()
 
         #untested! verification needed
-        match appType:
+        match self.AppType:
             case "sshd":
                 self.SSHD() 
                 file.SSHD[str(lineNr)] = self
@@ -80,14 +88,11 @@ class LogEntry(LogFile):
         #is there a better way, that doesn't rely on the position?
         FailOrPass = (re.search("Failed|Accepted", self.Line, re.I)).group()
 
-        if FailOrPass.lower is "failed":
-            self.IsFailure = "True"
+        if FailOrPass.lower() == "failed":
+            self.IsFailure = True
 
-        elif FailOrPass.lower is "accepted":
-            self.IsFailure = "False"
-
-        else:
-            self.IsFailure = "Undefined"
+        elif FailOrPass.lower() == "accepted":
+            self.IsFailure = False
 
         self.Target = (re.search("for (.*?) from", self.Line), re.I).group(1)
         
@@ -121,3 +126,20 @@ class LogEntry(LogFile):
         IPAdresses = re.findall("[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}", self.Line)
 
         return IPAdresses
+
+    def isObjectValid(self):
+
+        if not self.Time:
+            self.Time = "Missing"
+
+        if not self.Message:
+            self.Message = "Missing"
+
+        if not self.IP:
+            self.IP = "Missing"
+
+        if not self.Target:
+            self.Target = "Missing"
+
+        if not self.IsFailure:
+            self.IsFailure = "Missing"
