@@ -1,37 +1,36 @@
-#This file is for handling user in- as well as output for the loganalyzer project
+#This file is for handling user input for the loganalyzer project
 #author: Lara Krafft
 #first version: 26/11/2026, 13:09
 
 from pathlib import Path
 #from jaspers_part import dictionary_with_results
+import os
 import json
 
 # function user_input is supposed to handle the input which is used to fetch the Sys-log file  
 # as well as the customized limit for one threshhold
 def user_input():   
     print("Log Analyzer") 
-
-    while(1):   #while will ask user for correct directory where syslog file, which is supposed to be analysed, is located
         
-        for i in range(5):  #if the user gets the input wrong 5 times, the program will quit
-           
-            log_dir = input("Please where the Textfile LogAnalyer_Syslog.txt is located: ")
-            filename = "LogAnalyzer_Syslog.txt"
+    for i in range(5):  #if the user gets the input wrong 5 times, the program will quit
+        
+        log_dir = input("Please enter where the Textfile  is located: ")
+        #filename = "LogAnalyzer_Syslog.txt"
 
-            filepath = Path(log_dir) / filename #directory and filename are combined into filepath
 
-            if filepath.is_file():
-                print("File found") #just to check
-                break
+        filepath = Path(log_dir) / filename #directory and filename are combined into filepath
 
-            else: 
-                print("File not found.")
-                continue
-        else:
-            print("Seems like theres a problem, check your filepath again")
-            return 
+        if filepath.is_file():
+            print("File found") #just to check
+            break
 
-        break
+        else: 
+            print("File not found.")
+            continue
+    else:
+        print("Seems like theres a problem, check your filepath again")
+        return 
+
 
     while(1):   #while loop for rule customization
 

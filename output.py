@@ -1,4 +1,4 @@
-#This file is for handling user in- as well as output for the loganalyzer project
+#This file is for handling user output for the loganalyzer project
 #author: Lara Krafft
 #first version: 26/11/2026, 13:09
 
