@@ -7,7 +7,10 @@
 def main():
     
     log = LogFile(file)
+
+    log.SSHD(1).Timestamp
 """
+
 import re
 
 #LogFile find and saves the total amount of Lines in the file. Also saves the File_Object and saves the sorted LogEntry Objects in AppType Dictionarys
@@ -51,7 +54,7 @@ class LogEntry():
     #Determines the App Type and calls the fitting method of either LogFile or LogEntry
     def findAppType(self, currentLine, file):
         
-        #searches for sshd, ngnix, kernel or app and ignores case sensitivity
+        #searches for sshd, nginx, kernel or app and ignores case sensitivity
         #writes only lowercase string in app
         appType = re.search("(sshd|nginx)|(kernel|app)", self.Line, re.I)
 
@@ -67,9 +70,9 @@ class LogEntry():
                 self.SSHD() 
                 file.SSHD[str(currentLine)] = self
                 
-            case "ngnix":
+            case "nginx":
                 self.Nginx()
-                file.Ngnix[str(currentLine)] = self
+                file.Nginx[str(currentLine)] = self
 
             case "kernel":
                 self.Kernel()
