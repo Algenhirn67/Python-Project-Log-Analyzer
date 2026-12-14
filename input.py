@@ -13,20 +13,28 @@ def user_input():
     print("Log Analyzer") 
         
     for i in range(5):  #if the user gets the input wrong 5 times, the program will quit
+
+        try:
+            log_dir = input("Please enter the path where the Textfile is located: ")
+            log_dir.stripr("\")
+            #filename = "LogAnalyzer_Syslog.txt" <-- HARDCODED
+            #filepath = Path(log_dir) / filename #directory and filename are combined into filepath
+            if 
         
-        log_dir = input("Please enter where the Textfile  is located: ")
-        #filename = "LogAnalyzer_Syslog.txt"
+        except: 
+            #importet from stack overflow
+            for root, dirs, files in os.walk("/log_dir"):
+                for file in files:
+                    if file.endswith(".txt"):
+                        print(os.path.join(root, file))
 
+            if filepath.is_file():
+                print("File found") #just to check
+                break
 
-        filepath = Path(log_dir) / filename #directory and filename are combined into filepath
-
-        if filepath.is_file():
-            print("File found") #just to check
-            break
-
-        else: 
-            print("File not found.")
-            continue
+            else: 
+                print("File not found.")
+                continue
     else:
         print("Seems like theres a problem, check your filepath again")
         return 
