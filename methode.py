@@ -1,20 +1,27 @@
-from .LogFile import LogEntry
+from LogFile import LogEntry
+from methode import log
 
 
 class sshd_log_entry(LogEntry):
     
     def Log_Entry(self, line):
         all_host = {}
+
         for entry in line:
             IsFailure = ((log.SSHD).IsFailure)
+
             if IsFailure is True:
                 host = ((log.SSHD).IP)
+
                 if host not in all_host:
                     all_host[host] = 0
+
                 if host in all_host:
                     all_host[host] = all_host[host] + 1
+
             else:
                 None
+                
                 return all_host
 
 
