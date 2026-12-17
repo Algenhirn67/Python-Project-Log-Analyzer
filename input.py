@@ -1,14 +1,15 @@
 #This file is for handling user input for the loganalyzer project
 #author: Lara Krafft
 #first version: 26/11/2026, 13:09
+#latest version: 17/12/2026, 23:26
 
 from pathlib import Path
-import os
-import json
+
 
 class UserInput():
 
     # function input_file() is supposed to check if filepath contains logfile
+    @staticmethod
     def input_filepath():   
             
         for i in range(5):  #if the user gets the input wrong 5 times, the program will quit
@@ -21,7 +22,25 @@ class UserInput():
                 #checks if filepath contains textfile
                 if filepath.is_file() and filepath.suffix.lower() == ".txt":
                     print("Given path contains textfile.")
-                    return filepath
+
+                    try:
+                        with open(filepath, "r", encoding="utf-8") as f: 
+                            f.read(1)
+
+                    except PermissionError:
+                        print("Permission was denied. File is not readable.")
+                        break 
+
+                    except UnicodeDecodeError:
+                        print("There's a problem with the continents of the file.")
+                        break
+
+                    except OSError:
+                        print("Error found while accessing directory.")
+                        break
+
+                    else: 
+                        return filepath
 
                 #if the given filepath doesn't contain a file, the code will search for .txt files within directory
                 elif filepath.is_dir():
@@ -52,13 +71,18 @@ class UserInput():
 
                     #if there is more than one textfile, user has to specify which file should be reviewed
                     else:
-                        filename = input('Multiple textfiles found.\n Please insert name of textfile with ".txt" at the end: ')
+                        print("Multiple textfiles found.")
+
+                        for file in textfiles:
+                            print(file.name)
+
+                        filename = input('Please insert name of textfile with ".txt" at the end: ')
                         temp_filepath = filepath / filename
 
                         #check wheter filename is actually a file
                         if temp_filepath.is_file() and temp_filepath.suffix.lower() == ".txt":
                             filepath = temp_filepath
-                            return filepath
+                            continue #we jump back to the start of the while loop to check if file is readable
                         
                         #if given filename doesn't match any files in directory go back to for-loop
                         else:
@@ -76,33 +100,33 @@ class UserInput():
             return None
 
 
+    #method for rule customization
+    @staticmethod
     def input_rule(): 
 
-        while(1):   #while loop for rule customization
+        for i in range(5):
 
-            for i in range(5):
+            #rule for password input (concearning sshd)
+            try:
+                max_try_pass = int(input("Maximum amount of times a user is allowed to type in a wrong password, should be above Zero: "))
 
-                try:
+            #raised if user inputs anything apart from an integer
+            except ValueError:
+                print("Please enter an integer.")
+                continue
 
-                    max_try_pass = int(input("Maximum amount of times a user is allowed to type in a wrong password, should be above Zero: "))
+            #raised if integer was zero or below
+            if max_try_pass <= 0:
+                print("Invalid input. The number should be above Zero.")
+                continue
 
-                except ValueError:
-                    print("Please enter an integer.")
-                    continue
+            else:
+                break
 
-                except:
-                    if max_try_pass <= 0:
-                        print("Invalid input. The number should be above Zero.")
-                        continue
-                else:
-                    break
-
-            #set a default value for maximum amount of tries    
-            else:   
-                max_try_pass = 5
-                print("Thank you for nothing. Maximum tries was set to a default of 5")
-            
-            break
+        #set a default value for maximum amount of tries    
+        else:   
+            max_try_pass = 5
+            print("Thank you for nothing. Maximum tries was set to a default of 5")
 
         return max_try_pass
 
