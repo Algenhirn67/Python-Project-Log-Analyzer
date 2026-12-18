@@ -1,28 +1,37 @@
-from LogFile import LogEntry
-from methode import log
+import LogEntry
 
 
-class sshd_log_entry(LogEntry):
-    
-    def Log_Entry(self, line):
-        all_host = {}
+class SSHD_Log_Entry(LogEntry):
+    #should i make a host class so it knows what is in a host and i could do it that way?
+    """
+    TotalDifferentHosts = 0
+#wat zit er in een host? IP en FailedAttempts. FailedAttempts is een integer die bijhoudt hoeveel failed attempts er zijn geweest. IP is een string die het ip-adres van de host bevat.
+    def __init__(self, IP):
+        self.IP = IP
+        self.FailedAttempts = 0
+        SSHD_Log_Entry.TotalDifferentHosts += 1
+    """
+        
+    def __init__(self):
+        self.all_host = {}
 
-        for entry in line:
-            IsFailure = ((log.SSHD).IsFailure)
+    def host(self, ip, failure):
+        if failure is True:
+            self.all_host[ip] = self.all_host.get(ip, 0) + 1
 
-            if IsFailure is True:
-                host = ((log.SSHD).IP)
+    def is_failure(self):
 
-                if host not in all_host:
-                    all_host[host] = 0
+        for (log) in SSHD.values():
+            self.host(log[1], log[2])
+ 
+    def show(self):
+            print(self.all_host)
 
-                if host in all_host:
-                    all_host[host] = all_host[host] + 1
 
-            else:
-                None
-                
-                return all_host
+
+entry = SSHDLogEntry()
+entry.is_failure()
+entry.show()
 
 
         
