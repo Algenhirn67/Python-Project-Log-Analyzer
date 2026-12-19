@@ -17,13 +17,16 @@ class Output:
         #importing current working directory to save output file in
         self.log_dir = Path(log_dir)
 
+        if self.log_dir.is_file():
+            self.log_dir = self.log_dir.parent
+
         #save current timestamp to mark folder and files
-        current_timestamp = datetime.now()
+        self.current_timestamp = datetime.now()
         #print(current_timestamp)             #2026-12-07 11:41:51.672660
 
         #separate date from clock time
-        self.date = current_timestamp.strftime("%Y%m%d")
-        self.clock_time = current_timestamp.strftime("%H-%M-%S")
+        self.date = self.current_timestamp.strftime("%Y%m%d")
+        self.clock_time = self.current_timestamp.strftime("%H-%M-%S")
 
         #generate filename
         self.filename = f"{self.date}_{self.clock_time}_results.txt"
@@ -33,14 +36,14 @@ class Output:
         #self.clock_time = current_timestamp[11:19].replace(":", "-")
     
     #output in terminal
-        def output_terminal(self):
+    def output_terminal(self):
 
-            print("Statistics:\n")
-            print(f"{'Category':<20}{'Amount':>10}")
-            print("-" * 30)
-            print(f"{'Errors':<20}{15:>10}")
-            print(f"{'Warnings':<20}{23:>10}")
-            print(f"{'Information':<20}{142:>10}")
+        print("Analysis Statistics from the ", self.current_timestamp.strftime("%Y-%m-%d %H:%M:%S"), ":")
+        print(f"{'Category':<20}{'Amount':>10}")
+        print("-" * 30)
+        print(f"{'Errors':<20}{15:>10}")
+        print(f"{'Warnings':<20}{23:>10}")
+        print(f"{'Information':<20}{142:>10}")
 
     #output as a file in a specified directory
     def output_file(self):
@@ -52,13 +55,23 @@ class Output:
 
         #creating new folder and adding it to current directory
         report_dir = self.log_dir / Path("Analysis_reports") / self.date #<-- check in try except if user provides path to textfile or directory
-        report_dir.mkdir(parents=True, exist_ok=True)
+        
+        try: 
+            report_dir.mkdir(parents=True, exist_ok=True)
+
+            with open(filepath_output, "w", encoding="utf-8") as file:
+                
+        #if user has no permission to create directory or file        
+        except PermissionError:
+            print("Permission denied. New report couldn't be created")
+
+        except OSError: 
 
         #creating file to output statistics
         filepath_output = report_dir / self.filename 
 
         """with open(filepath_output, "w", encoding="utf-8") as file:   #encoding ensures that international signs are interpreted right
-            json.dump(self.results, file, ident=4)"""                   #ident=4 shifts the information written in the file four characters to the right
+            json.dump(self.results, file, indent=4)"""                   #ident=4 shifts the information written in the file four characters to the right
 
         #analysis_file = f"{self.date}_{self.clock_time}.txt"
         print(analysis_file)
