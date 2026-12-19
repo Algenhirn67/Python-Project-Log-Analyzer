@@ -18,8 +18,8 @@ class LogFile:
 
     def __init__(self, file):
         self.File = file
-        self.LineTotal = int
-        self.SSHD = {}
+        self.LineTotal = 0
+        self.SSHD = {}          # "1" : logentry Object 
         self.Nginx = {}
         self.Kernel = {}
         self.App = {}
@@ -43,13 +43,13 @@ class LogEntry():
 
     #all varibles are type string except IsFailure
     def __init__(self, line):
-        self.Line = line
-        self.AppType = str
-        self.Time = str
-        self.IP = str
-        self.Target = str
-        self.Message = str
-        self.IsFailure = bool
+        self.Line = line        #Sep 1 09:10:00 auth1 sshd[1234]: Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
+        self.AppType = ""       #sshd
+        self.Time = ""          #Sep 1 09:10:00
+        self.IP = ""            #203.0.113.50
+        self.Target = ""        #invalid user admin
+        self.Message = ""       #Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
+        self.IsFailure = ""     #True
     
     #Determines the App Type and calls the fitting method of either LogFile or LogEntry
     def findAppType(self, currentLine, file):
