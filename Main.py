@@ -18,6 +18,6 @@ if filePath is not None:
         SSHD = SSHD_Log_Entry()
         SSHD.process(log, maxTrys)
 
-        Output(SSHD, filePath, log.LineTotal)
-
-
+        output = Output(SSHD, filePath, log.LineTotal)
+        output.output_terminal()
+        output.output_file()

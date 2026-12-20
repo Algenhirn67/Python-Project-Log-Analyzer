@@ -74,7 +74,7 @@ class Output:
                 file.write(f"{'IP Address':<30}{'Failed attempts':>20}\n")
 
                 for host, amount in self.results.all_host.items():
-                    file.write(f"{host:<30}{amount:>20}\n")
+                    file.write(f"{host:<30}{len(amount):>20}\n")
 
                 file.write("=" * 50 + "\n")
 

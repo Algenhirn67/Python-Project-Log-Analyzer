@@ -27,10 +27,12 @@ class LogFile:
     #Creates LogEntry object, reads a line and sends both to AppType method
     def extractFileInfo(self):
         
-        for currentLine in range(0, self.LineTotal):
+        for currentLine in range(1, self.LineTotal):
             
             entry = LogEntry(self.File.readline())
             entry.findAppType(currentLine, self)
+
+        self.File.seek(0)
     
     #finds the total amount of Lines in the file        
     def findTotalLines(self):
@@ -39,6 +41,7 @@ class LogFile:
         #self.LineTotal = sum(1 for _ in self.File)
         for lines in self.File:
             self.LineTotal += 1
+        self.File.seek(0)
 
 
 #LogEntry finds and saves all relevant info from one line like App Type, Timestamp or IP-Adresses
@@ -101,9 +104,9 @@ class LogEntry():
         elif FailOrPass.lower() == "accepted":
             self.IsFailure = False
 
-        self.Target = (re.search("for (.*?) from", self.Line), re.I).group(1)
+        self.Target = (re.search("for (.*?) from", self.Line, re.I)).group()
         
-        self.IsObjectValid()
+        self.isObjectValid()
 
     def Nginx(self):
 
@@ -128,7 +131,7 @@ class LogEntry():
     #finds the Message (everything after "AppType: ") and saves it in Message
     def findMessage(self):
 
-        self.Message = (re.search(f"{self.AppType}.*: (.*)", self.Line), re.I)
+        self.Message = (re.search(f"{self.AppType}.*: (.*)", self.Line, re.I)).group(1)
 
     #finds all IP-Adresses and returns them in a list
     def findIPAdresses(self):
@@ -151,6 +154,7 @@ class LogEntry():
 
         if not self.Target:
             self.Target = "Missing"
-
+        """
         if not self.IsFailure:
             self.IsFailure = "Missing"
+        """

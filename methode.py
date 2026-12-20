@@ -17,7 +17,7 @@ class SSHD_Log_Entry():
 
     def is_suspicious(self, maxTrys):
          for ip, fails in self.all_host.items():
-              if len(fails) >= maxTrys: #input needs to be added
+              if len(fails) > maxTrys: #input needs to be added
                    self.suspicious[ip] = len(fails)
 
     def process(self, sshd_dict, maxTrys): #methode that works throigh the class
