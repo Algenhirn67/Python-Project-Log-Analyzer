@@ -8,15 +8,16 @@ from methode import SSHD_Log_Entry
 filePath = UserInput().input_filepath
 
 if filePath:
-    maxTrys = UserInput().input_rule
+    with(filePath, "r", encoding = "utf-8") as file
+        maxTrys = UserInput().input_rule
 
-    log = LogFile(filePath)
-    log.findTotalLines()
-    log.extractFileInfo()
+        log = LogFile(file)
+        log.findTotalLines()
+        log.extractFileInfo()
 
-    SSHD = SSHD_Log_Entry()
-    SSHD.process(log, maxTrys)
+        SSHD = SSHD_Log_Entry()
+        SSHD.process(log, maxTrys)
 
-    Output(SSHD, filePath, log.LineTotal)
+        Output(SSHD, file, log.LineTotal)
 
 
