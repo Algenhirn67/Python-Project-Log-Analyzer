@@ -15,16 +15,16 @@ class SSHD_Log_Entry():
             self.all_host.setdefault(LogEntry.IP, []).append(LineNumber)
             self.failed_total_login_attemps += 1
 
-    def is_suspicious(self):
+    def is_suspicious(self, maxTrys):
          for ip, fails in self.all_host.items():
-              if len(fails) >= 5: #input needs to be added
+              if len(fails) >= maxTrys: #input needs to be added
                    self.suspicious[ip] = len(fails)
 
-    def process(self, SSHD): #methode that works throigh the class
+    def process(self, SSHD, maxTrys): #methode that works throigh the class
         for LineNumber, entry in SSHD.items():
             self.host(LineNumber, entry)
             self.total_login_attemps += 1
-        self.is_suspicious()
+        self.is_suspicious(maxTrys)
 
     def show(self):
             print(self.all_host)
