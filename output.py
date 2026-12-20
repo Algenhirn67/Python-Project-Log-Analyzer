@@ -3,16 +3,17 @@
 #first version: 26/11/2026, 13:09
 
 from pathlib import Path
-import json
 from datetime import datetime
 import methode
 
+
 class Output:
 
-    def __init__(self, results, log_dir):
+    def __init__(self, results, log_dir, total_lines):
 
         #store results from analyser
         self.results = results
+        self.total_lines = total_lines
 
         #importing current working directory to save output file in
         self.log_dir = Path(log_dir)
@@ -39,45 +40,57 @@ class Output:
     def output_terminal(self):
 
         print("Analysis Statistics from the ", self.current_timestamp.strftime("%Y-%m-%d %H:%M:%S"), ":")
-        print(f"{'Category':<20}{'Amount':>10}")
-        print("-" * 30)
-        print(f"{'Errors':<20}{15:>10}")
-        print(f"{'Warnings':<20}{23:>10}")
-        print(f"{'Information':<20}{142:>10}")
+        print(f"{'Category':<35}{'Amount':>10}")
+        print("-" * 45)
+
+        print(f"{'Total lines analysed':<35}{self.total_lines:>10}")
+        print(f"{'Hosts affected':<35}{len(self.results):>10}") #count number of key-value pairs
+        print(f"{'Total failed login attempts':<35}{sum(self.results.values()):>10}") #amount of failed login attempts = self.result.values()
 
     #output as a file in a specified directory
     def output_file(self):
 
-        #use a directory given from the user to create a space where the results will be saved
-        #report_dir = input("A detailed report will be created. Name a directory to save it to:/n")
-        #new_folder = Path("Analysis_Reports") / date
-        #new_folder.mkdir(parent=True, exist_ok=True)
-
         #creating new folder and adding it to current directory
         report_dir = self.log_dir / Path("Analysis_reports") / self.date #<-- check in try except if user provides path to textfile or directory
+        
+        #creating file to output statistics
+        filepath_output = report_dir / self.filename 
         
         try: 
             report_dir.mkdir(parents=True, exist_ok=True)
 
             with open(filepath_output, "w", encoding="utf-8") as file:
-                
-        #if user has no permission to create directory or file        
+
+                file.write("LOG ANALYSIS REPORT\n")
+                file.write("=" * 50 + "\n")
+                file.write(f"Date: {self.date}\n")
+                file.write(f"Time: {self.clock_time}\n\n")
+
+                file.write("General Statistics\n")
+                file.write("-" * 50 + "\n")
+                file.write(f"Total failed logins: {sum(self.results.values())}\n")
+                file.write(f"Number of hosts affected: {len(self.results)}\n\n")
+
+                file.write("Detailed Host Statistics\n")
+                file.write("-" * 50 + "\n")
+
+                file.write(f"{'IP Address':<30}{'Failed attempts':>20}\n")
+
+                for host, amount in self.results.items():
+                    file.write(f"{host:<30}{amount:>20}\n")
+
+                file.write("=" * 50 + "\n")
+
+        #if user has no permission to create directory or file
         except PermissionError:
             print("Permission denied. New report couldn't be created")
 
-        except OSError: 
+        except OSError:
+            print("Error while creating the report.")
 
-        #creating file to output statistics
-        filepath_output = report_dir / self.filename 
-
-        """with open(filepath_output, "w", encoding="utf-8") as file:   #encoding ensures that international signs are interpreted right
-            json.dump(self.results, file, indent=4)"""                   #ident=4 shifts the information written in the file four characters to the right
-
-        #analysis_file = f"{self.date}_{self.clock_time}.txt"
-        print(analysis_file)
-
-        print(self.date)
-        print(self.clock_time)
+        else:
+            print(f"Report successfully saved to:\n{filepath_output}")
+                
 
 
     """     FOR TESTING PURPOSES ONLY ---> HARDCODED     """
@@ -100,7 +113,7 @@ class Output:
     """Execution part for testing purposes"""
 
 # Execution part for testing purposes
-output = Output()
+output = Output(results, log_dir, total_lines)
 
 output.output_terminal()
 output.output_file()
