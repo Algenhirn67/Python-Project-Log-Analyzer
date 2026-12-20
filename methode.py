@@ -20,8 +20,8 @@ class SSHD_Log_Entry():
               if len(fails) >= maxTrys: #input needs to be added
                    self.suspicious[ip] = len(fails)
 
-    def process(self, SSHD, maxTrys): #methode that works throigh the class
-        for LineNumber, entry in SSHD.items():
+    def process(self, sshd_dict, maxTrys): #methode that works throigh the class
+        for LineNumber, entry in sshd_dict.SSHD.items(): 
             self.host(LineNumber, entry)
             self.total_login_attemps += 1
         self.is_suspicious(maxTrys)
