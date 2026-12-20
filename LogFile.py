@@ -36,7 +36,10 @@ class LogFile:
     def findTotalLines(self):
 
         #creates a sequence of 1s as long as the amount of lines in the file and adds them together  
-        self.LineTotal = sum(1 for _ in self.File)
+        #self.LineTotal = sum(1 for _ in self.File)
+        for lines in self.File:
+            self.LineTotal += 1
+
 
 #LogEntry finds and saves all relevant info from one line like App Type, Timestamp or IP-Adresses
 class LogEntry():
