@@ -110,9 +110,9 @@ class Output:
     """Execution part for testing purposes"""
 
 # Execution part for testing purposes
-output = Output(self)
+#output = Output(self)
 
-output.output_terminal()
-output.output_file()
+#output.output_terminal()
+#output.output_file()
 
     #output_file()
