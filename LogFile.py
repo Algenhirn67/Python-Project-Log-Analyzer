@@ -1,6 +1,6 @@
 #This file extracts all information from the Log File for the Log Analyzer Project
 #Author: Alexander Gerken
-#Version: 0.1 (10.12.26 19:00)
+#Version: 0.1.2 (20.12.26 13:00)
 
 """
 #only for testing purposes! Delete for final version
