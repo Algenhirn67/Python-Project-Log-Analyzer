@@ -120,7 +120,7 @@ class LogEntry():
     #finds the Timestamp and saves it in Time
     def findTimestamp(self):
 
-        self.Time = (re.search("[a-zA-Z]{3}\s+[0-9]{1,2}\s+[0-9]{2}:{1}[0-9]{2}:{1}[0-9]{2}", self.Line)).group()
+        self.Time = (re.search(r"[a-zA-Z]{3}\s+[0-9]{1,2}\s+[0-9]{2}:{1}[0-9]{2}:{1}[0-9]{2}", self.Line)).group()
 
     #finds the Message (everything after "AppType: ") and saves it in Message
     def findMessage(self):
@@ -130,7 +130,7 @@ class LogEntry():
     #finds all IP-Adresses and returns them in a list
     def findIPAdresses(self):
 
-        IPAdresses = re.findall("[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}", self.Line)
+        IPAdresses = re.findall(r"[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}", self.Line)
 
         return IPAdresses
 
