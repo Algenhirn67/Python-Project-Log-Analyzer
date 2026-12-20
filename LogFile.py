@@ -1,6 +1,6 @@
 #This file extracts all information from the Log File for the Log Analyzer Project
 #Author: Alexander Gerken
-#Version: 0.1.3 (20.12.26 14:41)
+#Version: 0.1.4 (20.12.26 22:51)
 
 import re
 
@@ -18,7 +18,7 @@ class LogFile:
     #Creates LogEntry object, reads a line and sends both to AppType method
     def extractFileInfo(self):
         
-        for currentLine in range(1, self.LineTotal):
+        for currentLine in range(1, self.LineTotal+1):
             
             entry = LogEntry(self.File.readline())
             entry.findAppType(currentLine, self)
@@ -29,9 +29,8 @@ class LogFile:
     def findTotalLines(self):
 
         #creates a sequence of 1s as long as the amount of lines in the file and adds them together  
-        #self.LineTotal = sum(1 for _ in self.File)
-        for lines in self.File:
-            self.LineTotal += 1
+        self.LineTotal = sum(1 for _ in self.File)
+        #resets the file position
         self.File.seek(0)
 
 
@@ -40,28 +39,21 @@ class LogEntry():
 
     #all varibles are type string except IsFailure
     def __init__(self, line):
-        self.Line = line        #Sep 1 09:10:00 auth1 sshd[1234]: Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
-        self.AppType = ""       #sshd
-        self.Time = ""          #Sep 1 09:10:00
-        self.IP = ""            #203.0.113.50
-        self.Target = ""        #invalid user admin
-        self.Message = ""       #Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
-        self.IsFailure = ""     #True
+        self.Line = line          #Sep 1 09:10:00 auth1 sshd[1234]: Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
+        self.AppType = None       #sshd
+        self.Time = None          #Sep 1 09:10:00
+        self.IP = None            #203.0.113.50
+        self.Target = None        #invalid user admin
+        self.Message = None       #Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
+        self.IsFailure = None     #True
     
     #Determines the App Type and calls the fitting method of either LogFile or LogEntry
     def findAppType(self, currentLine, file):
         
         #searches for sshd, nginx, kernel or app and ignores case sensitivity
         #writes only lowercase string in app
-        appType = re.search("(sshd|nginx)|(kernel|app)", self.Line, re.I)
+        self.AppType = self.regexSearch("(sshd|nginx)|(kernel|app)").lower()
 
-        #checks if regex found an appType and returns if not
-        if not appType:
-            return
-        else:
-            self.AppType = (appType.group()).lower()
-
-        #untested! verification needed
         match self.AppType:
             case "sshd":
                 self.SSHD() 
@@ -84,20 +76,22 @@ class LogEntry():
         
         self.findTimestamp()
         self.findMessage()
-        self.IP = (self.findIPAdresses())[0]
+
+        IP = self.findIPAdresses()
+        if IP is not None:
+            self.IP = IP[0]
 
         #is there a better way, that doesn't rely on the position?
-        FailOrPass = (re.search("Failed|Accepted", self.Line, re.I)).group()
+        FailOrPass = self.regexSearch("Failed|Accepted")
 
-        if FailOrPass.lower() == "failed":
-            self.IsFailure = True
+        if FailOrPass is not None:
+            if FailOrPass.lower() == "failed":
+                self.IsFailure = True
 
-        elif FailOrPass.lower() == "accepted":
-            self.IsFailure = False
+            elif FailOrPass.lower() == "accepted":
+                self.IsFailure = False
 
-        self.Target = (re.search("for (.*?) from", self.Line, re.I)).group()
-        
-        self.isObjectValid()
+        self.Target = self.regexSearch("for (.*?) from")
 
     def Nginx(self):
 
@@ -117,35 +111,30 @@ class LogEntry():
     #finds the Timestamp and saves it in Time
     def findTimestamp(self):
 
-        self.Time = (re.search(r"[a-zA-Z]{3}\s+[0-9]{1,2}\s+[0-9]{2}:{1}[0-9]{2}:{1}[0-9]{2}", self.Line)).group()
+        self.Time = self.regexSearch("[a-zA-Z]{3}\s+[0-9]{1,2}\s+[0-9]{2}:{1}[0-9]{2}:{1}[0-9]{2}")
 
     #finds the Message (everything after "AppType: ") and saves it in Message
     def findMessage(self):
 
-        self.Message = (re.search(f"{self.AppType}.*: (.*)", self.Line, re.I)).group(1)
+        self.Message = self.regexSearch("{self.AppType}.*: (.*)")
 
     #finds all IP-Adresses and returns them in a list
     def findIPAdresses(self):
 
         IPAdresses = re.findall(r"[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}\.{1}[0-9]{1,3}", self.Line)
 
-        return IPAdresses
+        if not IPAdresses:
+            return None
+        else:
+            return IPAdresses
 
-    #checks if every entry is filled
-    def isObjectValid(self):
+    #performs the search function of regex while ignoring case sensitivity and checks if it found something before grouping
+    def regexSearch(self, pattern):
 
-        if not self.Time:
-            self.Time = "Missing"
+        string = re.search(rf"{pattern}", self.Line, re.I)
 
-        if not self.Message:
-            self.Message = "Missing"
-
-        if not self.IP:
-            self.IP = "Missing"
-
-        if not self.Target:
-            self.Target = "Missing"
-        """
-        if not self.IsFailure:
-            self.IsFailure = "Missing"
-        """
+        if string:
+            return string.group(1)
+        else:
+            return None
+        
