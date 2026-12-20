@@ -8,7 +8,7 @@ from methode import SSHD_Log_Entry
 filePath = UserInput().input_filepath
 
 if filePath:
-    with(filePath, "r", encoding = "utf-8") as file
+    with open(filePath, "r", encoding = "utf-8") as file:
         maxTrys = UserInput().input_rule
 
         log = LogFile(file)
