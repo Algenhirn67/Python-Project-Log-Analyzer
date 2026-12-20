@@ -1,6 +1,6 @@
 #This file extracts all information from the Log File for the Log Analyzer Project
 #Author: Alexander Gerken
-#Version: 0.1.4 (20.12.26 22:51)
+#Version: 0.1.5 (20.12.26 22:57)
 
 import re
 
@@ -111,12 +111,12 @@ class LogEntry():
     #finds the Timestamp and saves it in Time
     def findTimestamp(self):
 
-        self.Time = self.regexSearch("[a-zA-Z]{3}\s+[0-9]{1,2}\s+[0-9]{2}:{1}[0-9]{2}:{1}[0-9]{2}")
+        self.Time = self.regexSearch(r"[a-zA-Z]{3}\s+[0-9]{1,2}\s+[0-9]{2}:{1}[0-9]{2}:{1}[0-9]{2}")
 
     #finds the Message (everything after "AppType: ") and saves it in Message
     def findMessage(self):
 
-        self.Message = self.regexSearch("{self.AppType}.*: (.*)")
+        self.Message = self.regexSearch(r"{self.AppType}.*: (.*)")
 
     #finds all IP-Adresses and returns them in a list
     def findIPAdresses(self):
@@ -134,7 +134,7 @@ class LogEntry():
         string = re.search(rf"{pattern}", self.Line, re.I)
 
         if string:
-            return string.group(1)
+            return string.group()
         else:
             return None
         

@@ -11,7 +11,7 @@ class SSHD_Log_Entry():
         
 
     def host(self, LineNumber, LogEntry): #adds a list in the dic where the Ip is the key and the list contains the line numbers.
-        if LogEntry.IsFailure is True & LogEntry.IP is not None:
+        if LogEntry.IsFailure is True and LogEntry.IP is not None:
             self.all_host.setdefault(LogEntry.IP, []).append(LineNumber)
             self.failed_total_login_attemps += 1
 
