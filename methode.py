@@ -1,4 +1,4 @@
-from .LogFile import LogEntry
+from LogFile import LogEntry
 
 
 class SSHD_Log_Entry():
