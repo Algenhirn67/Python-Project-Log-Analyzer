@@ -4,7 +4,7 @@
 
 from pathlib import Path
 from datetime import datetime
-import methode
+from methode import SSHD_Log_Entry
 
 
 class Output:
@@ -41,8 +41,8 @@ class Output:
         print("-" * 45)
 
         print(f"{'Total lines analysed':<35}{self.total_lines:>10}")
-        print(f"{'Hosts affected':<35}{len(self.results):>10}") #count number of key-value pairs
-        print(f"{'Total failed login attempts':<35}{sum(self.results.values()):>10}") #amount of failed login attempts = self.result.values()
+        print(f"{'Hosts affected':<35}{len(self.results.all_host):>10}") #count number of key-value pairs
+        print(f"{'Total failed login attempts':<35}{self.results.failed_total_login_attemps:>10}") #amount of failed login attempts = self.result.values()
 
     #output as a file in a specified directory
     def output_file(self):
@@ -65,15 +65,15 @@ class Output:
 
                 file.write("General Statistics\n")
                 file.write("-" * 50 + "\n")
-                file.write(f"Total failed logins: {sum(self.results.values())}\n")
-                file.write(f"Number of hosts affected: {len(self.results)}\n\n")
+                file.write(f"Total failed logins: {self.results.failed_total_login_attemps}\n")
+                file.write(f"Number of hosts affected: {len(self.results.all_host)}\n\n")
 
                 file.write("Detailed Host Statistics\n")
                 file.write("-" * 50 + "\n")
 
                 file.write(f"{'IP Address':<30}{'Failed attempts':>20}\n")
 
-                for host, amount in self.results.items():
+                for host, amount in self.results.all_host.items():
                     file.write(f"{host:<30}{amount:>20}\n")
 
                 file.write("=" * 50 + "\n")
@@ -110,7 +110,7 @@ class Output:
     """Execution part for testing purposes"""
 
 # Execution part for testing purposes
-output = Output(results, log_dir, total_lines)
+output = Output(self)
 
 output.output_terminal()
 output.output_file()
