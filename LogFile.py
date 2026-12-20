@@ -1,15 +1,6 @@
 #This file extracts all information from the Log File for the Log Analyzer Project
 #Author: Alexander Gerken
-#Version: 0.1.2 (20.12.26 13:00)
-
-"""
-#only for testing purposes! Delete for final version
-def main():
-    
-    log = LogFile(file)
-
-    log.SSHD(1).Timestamp
-"""
+#Version: 0.1.3 (20.12.26 14:41)
 
 import re
 
