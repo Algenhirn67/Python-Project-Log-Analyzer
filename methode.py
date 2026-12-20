@@ -1,4 +1,4 @@
-import LogEntry
+from .LogFile import LogEntry
 
 
 class SSHD_Log_Entry():
@@ -9,18 +9,18 @@ class SSHD_Log_Entry():
         self.total_login_attemps = 0
         
 
-    def host(self, LogEntry):
+    def host(self, LineNumber, LogEntry): #adds a list in the dic where the Ip is the key and the list contains the line numbers.
         if LogEntry.IsFailure is True:
-            self.all_host.setdefault(LogEntry.IP, []).append(LogEntry.line)
+            self.all_host.setdefault(LogEntry.IP, []).append(LineNumber)
 
     def is_suspicious(self):
          for ip, fails in self.all_host.items():
-              if fails >= "": #input
-                   self.suspicious[ip] = fails
+              if len(fails) >= 5: #input needs to be added
+                   self.suspicious[ip] = "Is suscipious"
 
-    def process(self, SSHD):
-        for (log) in SSHD.values():
-            self.host(log)
+    def process(self, SSHD): #methode that works throigh the class
+        for LineNumber, entry in SSHD.items():
+            self.host(LineNumber, entry)
             self.total_login_attemps += 1
         self.is_suspicious()
 

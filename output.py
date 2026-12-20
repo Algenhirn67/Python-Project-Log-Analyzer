@@ -23,7 +23,7 @@ class Output:
 
         #save current timestamp to mark folder and files
         self.current_timestamp = datetime.now()
-        #print(current_timestamp)             #2026-12-07 11:41:51.672660
+        #print(current_timestamp)   #2026-12-07 11:41:51.672660
 
         #separate date from clock time
         self.date = self.current_timestamp.strftime("%Y%m%d")
@@ -32,9 +32,6 @@ class Output:
         #generate filename
         self.filename = f"{self.date}_{self.clock_time}_results.txt"
 
-        #take the current time and extract date and exact time (+modify the format)
-        #self.date = current_timestamp[0:10].replace("-", "")
-        #self.clock_time = current_timestamp[11:19].replace(":", "-")
     
     #output in terminal
     def output_terminal(self):
