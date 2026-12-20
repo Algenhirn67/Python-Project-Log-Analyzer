@@ -5,11 +5,11 @@ from LogFile import LogEntry
 from methode import SSHD_Log_Entry
 
 
-filePath = UserInput().input_filepath
+filePath = UserInput().input_filepath()
 
-if filePath:
+if filePath is not None:
     with open(filePath, "r", encoding = "utf-8") as file:
-        maxTrys = UserInput().input_rule
+        maxTrys = UserInput().input_rule()
 
         log = LogFile(file)
         log.findTotalLines()
