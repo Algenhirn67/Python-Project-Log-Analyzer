@@ -19,6 +19,15 @@ class UserInput():
             
             while(True):
 
+                #Check if the given filepath exists
+                try:
+                    if not filepath.exists():
+                        raise FileNotFoundError
+
+                except FileNotFoundError:
+                    print("The given filepath does not exist.")
+                    break
+
                 #checks if filepath contains textfile
                 if filepath.is_file() and filepath.suffix.lower() == ".txt":
                     print("Given path contains textfile.")

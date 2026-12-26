@@ -2,6 +2,7 @@
 #author: Lara Krafft
 #first version: 26/11/2026, 13:09
 
+import textwrap
 from pathlib import Path
 from datetime import datetime
 from methode import SSHD_Log_Entry
@@ -9,11 +10,12 @@ from methode import SSHD_Log_Entry
 
 class Output:
 
-    def __init__(self, results, log_dir, total_lines):
+    def __init__(self, results, log_dir, total_lines, maxTrys):
 
         #store results from analyser
         self.results = results
         self.total_lines = total_lines
+        self.maxTrys = maxTrys 
 
         #importing current working directory to save output file in
         self.log_dir = Path(log_dir)
@@ -32,17 +34,32 @@ class Output:
         #generate filename
         self.filename = f"{self.date}_{self.clock_time}_results.txt"
 
+    def general_infos(self, file=None):
+
+        print(f"\n{'Category':<49}|{'Amount':>10}", file=file)
+        print(f"{'-' * 49:<49}|{'-' * 10:>10}", file=file)
+        print(f"{'|':>50}", file=file)
+
+        print(f"{'Total lines analysed':<49}|{self.total_lines:>10}", file=file)
+        print(f"{'Total lines containing IP address (SSHD only)':<49}|{self.results.total_login_attemps:>10}", file=file)
+        print(f"{'Total failed login attempts':<49}|{self.results.failed_total_login_attemps:>10}", file=file) #amount of failed login attempts = self.result.values()
+        print(f"{'Unique IPs occured':<49}|{len(self.results.all_host):>10}", file=file) #count number of key-value pairs
+        print(f"{'Number of suspicious IPs':<49}|{len(self.results.suspicious):>10}", file=file)
     
     #output in terminal
     def output_terminal(self):
 
-        print("Analysis Statistics from the ", self.current_timestamp.strftime("%Y-%m-%d %H:%M:%S"), ":")
-        print(f"{'Category':<35}{'Amount':>10}")
-        print("-" * 45)
+        print("\n\nAnalysis Statistics from the ", self.current_timestamp.strftime("%Y-%m-%d %H:%M:%S"), ":")
 
-        print(f"{'Total lines analysed':<35}{self.total_lines:>10}")
-        print(f"{'Hosts affected':<35}{len(self.results.all_host):>10}") #count number of key-value pairs
-        print(f"{'Total failed login attempts':<35}{self.results.failed_total_login_attemps:>10}") #amount of failed login attempts = self.result.values()
+        self.general_infos()      
+
+        print("\nSuspicious IPs:")
+        print("-" * 60)
+        if self.results.suspicious:
+            for host in self.results.suspicious.keys():
+                print(host)
+        else:
+                print("No suspicious IPs detected.")
 
     #output as a file in a specified directory
     def output_file(self):
@@ -58,36 +75,44 @@ class Output:
 
             with open(filepath_output, "w", encoding="utf-8") as file:
 
-                file.write("LOG ANALYSIS REPORT\n")
-                file.write("=" * 50 + "\n")
+                file.write(f"{'LOG ANALYSIS REPORT':^60}\n")
+                file.write("=" * 60 + "\n")
                 file.write(f"Date: {self.date}\n")
                 file.write(f"Time: {self.clock_time}\n\n")
 
-                file.write("General Statistics\n")
-                file.write("-" * 50 + "\n")
-                file.write(f"Total failed logins: {self.results.failed_total_login_attemps}\n")
-                file.write(f"Number of hosts affected: {len(self.results.all_host)}\n\n")
+                file.write("=" * 21 + "General Statistics" + "=" * 21 + "\n")
 
-                file.write("Detailed Host Statistics\n")
-                file.write("-" * 50 + "\n")
+                self.general_infos(file)
 
-                file.write(f"{'IP Address':<30}{'Failed attempts':>20}\n")
+                file.write("\n" + "=" * 19 + "Detailed IP Statistics" + "=" * 19 + "\n")
+
+                file.write(f"\n{'IP Address':<30}{'Failed attempts':>30}\n")
+                file.write("-" * 60 + "\n")
 
                 for host, amount in self.results.all_host.items():
-                    file.write(f"{host:<30}{len(amount):>20}\n")
+                    if host == host in self.results.suspicious.keys():
+                        file.write(f"{host:<30}{len(amount):>30} <-- suspicious!\n")
+                    else:
+                        file.write(f"{host:<30}{len(amount):>30}\n")
 
-                file.write("=" * 50 + "\n")
+                if self.results.suspicious:
+                    explanation = f"IP addresses marked with the flag 'suspicious' exceeded the threshold of {self.maxTrys} failed login attempts."
+                    
+                    file.write("\n" + textwrap.fill(explanation, width=60) + "\n")
+                
+                file.write("=" * 60 + "\n")
 
         #if user has no permission to create directory or file
         except PermissionError:
-            print("Permission denied. New report couldn't be created")
+            print("\n\nPermission denied. New report couldn't be created")
 
         except OSError:
-            print("Error while creating the report.")
+            print("\n\nError while creating the report.")
 
         else:
-            print(f"Report successfully saved to:\n{filepath_output}")
-                
+            print(f"\n\nThe error report was successfully saved to:\n{filepath_output}\n")
+
+        print("-" * 61)
 
 
     """     FOR TESTING PURPOSES ONLY ---> HARDCODED     """
@@ -109,8 +134,8 @@ class Output:
    
     """Execution part for testing purposes"""
 
-# Execution part for testing purposes
-#output = Output(self)
+#Execution part for testing purposes
+#output = Output()
 
 #output.output_terminal()
 #output.output_file()
