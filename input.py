@@ -139,15 +139,4 @@ class UserInput():
 
         return max_try_pass
 
-
-    """Execution part for testing purposes"""
-
-
-if __name__ == "__main__":
-
-    filepath = UserInput.input_filepath()
-
-    print(f"Returned filepath: {filepath}")
-    print(f"Data type: {type(filepath)}")
-
         

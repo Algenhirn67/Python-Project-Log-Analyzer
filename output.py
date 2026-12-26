@@ -113,31 +113,3 @@ class Output:
             print(f"\n\nThe error report was successfully saved to:\n{filepath_output}\n")
 
         print("-" * 61)
-
-
-    """     FOR TESTING PURPOSES ONLY ---> HARDCODED     """
-
-    """
-    #output as a file: https://www.geeksforgeeks.org/python/write-a-dictionary-to-a-file-in-python/
-
-    # with open('Results.txt', 'w') as f:
-    #    json.dump(dictionary_with_results, f)
-
-        dictionary_with_results = {"Name": "Peter", "Age": "34"}
-
-        with open('Results.txt', 'w') as f:
-            json.dump(dictionary_with_results, f)
-        print(Path("Results.txt").resolve())
-         
-    """
-
-   
-    """Execution part for testing purposes"""
-
-#Execution part for testing purposes
-#output = Output()
-
-#output.output_terminal()
-#output.output_file()
-
-    #output_file()
