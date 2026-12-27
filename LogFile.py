@@ -4,13 +4,14 @@
 
 import re
 
-#LogFile find and saves the total amount of Lines in the file. Also saves the File_Object and saves the sorted LogEntry Objects in AppType Dictionarys
+#LogFile find and saves the total amount of Lines in the file. 
+#Also saves the File_Object and saves the sorted LogEntry Objects in AppType Dictionarys
 class LogFile:
 
     def __init__(self, file):
         self.File = file
         self.LineTotal = 0
-        self.SSHD = {}          # "1" : logentry Object 
+        self.SSHD = {}          
         self.Nginx = {}
         self.Kernel = {}
         self.App = {}
@@ -37,15 +38,15 @@ class LogFile:
 #LogEntry finds and saves all relevant info from one line like App Type, Timestamp or IP-Adresses
 class LogEntry():
 
-    #all varibles are type string except IsFailure
+    #all varibles are type string except IsFailure and IP
     def __init__(self, line):
-        self.Line = line          #Sep 1 09:10:00 auth1 sshd[1234]: Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
-        self.AppType = None       #sshd
-        self.Time = None          #Sep 1 09:10:00
-        self.IP = None            #203.0.113.50
-        self.Target = None        #invalid user admin
-        self.Message = None       #Failed password for invalid user admin from 203.0.113.50 port 50000 ssh2
-        self.IsFailure = None     #True
+        self.Line = line          
+        self.AppType = None       
+        self.Time = None          
+        self.IP = None            
+        self.Target = None        
+        self.Message = None       
+        self.IsFailure = None     
     
     #Determines the App Type and calls the fitting method of either LogFile or LogEntry
     def findAppType(self, currentLine, file):
@@ -77,13 +78,14 @@ class LogEntry():
         self.findTimestamp()
         self.findMessage()
 
+        #this only works for SSHD
         IP = self.findIPAdresses()
         if IP is not None:
             self.IP = IP[0]
 
-        #is there a better way, that doesn't rely on the position?
         FailOrPass = self.regexSearch("Failed|Accepted")
 
+        #checks for none to avoid errors
         if FailOrPass is not None:
             if FailOrPass.lower() == "failed":
                 self.IsFailure = True
@@ -91,7 +93,7 @@ class LogEntry():
             elif FailOrPass.lower() == "accepted":
                 self.IsFailure = False
 
-        self.Target = self.regexSearch("for (.*?) from")
+            self.Target = self.regexSearch("for (.*?) from")
 
     def Nginx(self):
 
