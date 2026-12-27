@@ -11,8 +11,9 @@ class UserInput():
     # function input_file() is supposed to check if filepath contains logfile
     @staticmethod
     def input_filepath():   
-            
-        for i in range(5):  #if the user gets the input wrong 5 times, the program will quit
+
+        #if the user gets the input wrong 5 times, the program will quit    
+        for i in range(5):  
 
             log_dir = input("Please enter the path where the Textfile is located: ")
             filepath = Path(log_dir)
@@ -32,6 +33,7 @@ class UserInput():
                 if filepath.is_file() and filepath.suffix.lower() == ".txt":
                     print("Given path contains textfile.")
 
+                    #checks: can file be accessed?
                     try:
                         with open(filepath, "r", encoding="utf-8") as f: 
                             f.read(1)
@@ -55,6 +57,7 @@ class UserInput():
                 elif filepath.is_dir():
                     print("Directory doesn't contain textfile in path yet.")
 
+                    #searches for files ending with .txt and creates a list of them
                     try: 
                         textfiles = list(filepath.glob("*.txt"))
 
@@ -82,9 +85,11 @@ class UserInput():
                     else:
                         print("Multiple textfiles found.")
 
+                        #print all textfiles in terminal
                         for file in textfiles:
                             print(file.name)
 
+                        #let user select correct file
                         filename = input('Please insert name of textfile with ".txt" at the end: ')
                         temp_filepath = filepath / filename
 
@@ -113,6 +118,7 @@ class UserInput():
     @staticmethod
     def input_rule(): 
 
+        #if user doesn't input valid threshold five times, default of max_amount_trys = 5 is set
         for i in range(5):
 
             #rule for password input (concearning sshd)

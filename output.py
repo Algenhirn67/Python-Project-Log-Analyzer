@@ -25,7 +25,6 @@ class Output:
 
         #save current timestamp to mark folder and files
         self.current_timestamp = datetime.now()
-        #print(current_timestamp)   #2026-12-07 11:41:51.672660
 
         #separate date from clock time
         self.date = self.current_timestamp.strftime("%Y%m%d")
@@ -34,6 +33,7 @@ class Output:
         #generate filename
         self.filename = f"{self.date}_{self.clock_time}_results.txt"
 
+    #general infos that are used for terminal as well as for the detailed report
     def general_infos(self, file=None):
 
         print(f"\n{'Category':<49}|{'Amount':>10}", file=file)
@@ -55,6 +55,8 @@ class Output:
 
         print("\nSuspicious IPs:")
         print("-" * 60)
+
+        #IPs that exceed threshold will be printed
         if self.results.suspicious:
             for host in self.results.suspicious.keys():
                 print(host)
@@ -64,12 +66,13 @@ class Output:
     #output as a file in a specified directory
     def output_file(self):
 
-        #creating new folder and adding it to current directory
+        #setting up new folder and adding it to current directory
         report_dir = self.log_dir / Path("Analysis_reports") / self.date #<-- check in try except if user provides path to textfile or directory
         
         #creating file to output statistics
         filepath_output = report_dir / self.filename 
-        
+
+        #initially create new folder, if it already exists, don't create another one
         try: 
             report_dir.mkdir(parents=True, exist_ok=True)
 
@@ -89,12 +92,15 @@ class Output:
                 file.write(f"\n{'IP Address':<30}{'Failed attempts':>30}\n")
                 file.write("-" * 60 + "\n")
 
+                #creates list of IPs and their amount of failed login attemps, if IPs are 
+                #suspicious, they are labled
                 for host, amount in self.results.all_host.items():
                     if host == host in self.results.suspicious.keys():
                         file.write(f"{host:<30}{len(amount):>30} <-- suspicious!\n")
                     else:
                         file.write(f"{host:<30}{len(amount):>30}\n")
 
+                #if IPs with suspicious lable exist, an explanation is added 
                 if self.results.suspicious:
                     explanation = f"IP addresses marked with the flag 'suspicious' exceeded the threshold of {self.maxTrys} failed login attempts."
                     
